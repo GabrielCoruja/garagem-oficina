@@ -10,7 +10,7 @@
 
 Um elevador, um gaveteiro com etiquetas de LED e a dona do estoque de peças. A Oficina revisa os carros da Locadora e separa as peças que a Loja vende.
 
-Ela é um dos quatro sistemas da [Garagem Coruja](https://github.com/GabrielCoruja/GabrielCoruja.github.io/tree/main/garagem-central). Cada um tem o próprio servidor e o próprio banco, e eles só conversam por mensagens no RabbitMQ.
+Ela é um dos quatro sistemas da [Garagem Coruja](https://github.com/GabrielCoruja/garagem-central). Cada um tem o próprio servidor e o próprio banco, e eles só conversam por mensagens no RabbitMQ.
 
 **Abra a demonstração: https://gabrielcoruja.github.io/garagem-oficina/**
 
@@ -61,7 +61,7 @@ docker compose up --build
 | http://localhost:3002/swagger-ui/index.html | Documentação da API |
 | http://localhost:15672 | Painel do RabbitMQ (guest, guest) |
 
-Para ver os quatro sistemas conversando, use a [central](https://github.com/GabrielCoruja/GabrielCoruja.github.io/tree/main/garagem-central), que sobe todos juntos.
+Para ver os quatro sistemas conversando, use a [central](https://github.com/GabrielCoruja/garagem-central), que sobe todos juntos.
 
 <details>
   <summary>Sem Docker, com banco na memória</summary>
