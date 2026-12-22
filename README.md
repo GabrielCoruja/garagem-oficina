@@ -1,6 +1,6 @@
 # 🔧 Oficina da Garagem Coruja
 
-[![CI](https://github.com/GabrielCoruja/java-spring-ecommerce-api/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielCoruja/java-spring-ecommerce-api/actions/workflows/ci.yml)
+[![CI](https://github.com/GabrielCoruja/garagem-oficina/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielCoruja/garagem-oficina/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java_21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot_4.2-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring_Security_+_JWT-6DB33F?style=flat-square&logo=springsecurity&logoColor=white)
@@ -49,8 +49,8 @@ O formato das mensagens é o [CloudEvents](https://cloudevents.io/), e os testes
 Com Docker:
 
 ```sh
-git clone https://github.com/GabrielCoruja/java-spring-ecommerce-api.git
-cd java-spring-ecommerce-api
+git clone https://github.com/GabrielCoruja/garagem-oficina.git
+cd garagem-oficina
 docker compose up --build
 ```
 
