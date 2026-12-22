@@ -16,6 +16,8 @@ Ela é um dos quatro sistemas da [Garagem Coruja](https://github.com/GabrielCoru
 
 Ela roda sem instalar nada, com os quatro back-ends simulados no navegador.
 
+**Quer tentar quebrar?** O [desafio](https://gabrielcoruja.github.io/garagem-oficina/?desafio) é este: reponha uma gaveta com o crachá do aprendiz.
+
 ![Oficina à noite, com uma Kombi no elevador e doze gavetas de peças ao lado](docs/tela.webp)
 
 ## O que ela faz

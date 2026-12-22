@@ -13,6 +13,8 @@ interface DemoEngine {
 }
 
 const { api, central = 'https://gabrielcoruja.github.io/garagem-central/', links } = window.GARAGEM ?? {};
+/** Desafio do portfólio: "?desafio" no endereço, só na demonstração. */
+export const isDare = !api && new URLSearchParams(location.search).has('desafio');
 const centralUrl = new URL(central, document.baseURI);
 
 /** Desenho de uma peça, guardado na central e usado também pela Loja. */

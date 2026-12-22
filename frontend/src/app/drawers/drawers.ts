@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { Part } from '../core/models';
 import { digits, partLabel, price } from '../core/text';
-import { partPicture } from '../core/transport';
+import { isDare, partPicture } from '../core/transport';
 import { Workshop } from '../core/workshop';
 
 /** O gaveteiro: doze peças, cada uma com o estoque aceso na frente da gaveta. */
@@ -9,10 +9,12 @@ import { Workshop } from '../core/workshop';
   selector: 'app-drawers',
   templateUrl: './drawers.html',
   styleUrl: './drawers.css',
+  host: { '[class.dare]': 'isDare' },
 })
 export class Drawers {
   private readonly workshop = inject(Workshop);
   protected readonly text = { digits, partLabel, price, partPicture };
+  protected readonly isDare = isDare;
 
   protected readonly parts = this.workshop.parts;
   private readonly chosen = signal<string | null>(null);
@@ -23,6 +25,8 @@ export class Drawers {
   protected readonly busy = signal(false);
   /** Gavetas que acabaram de mudar, para piscar. */
   protected readonly changed = signal<ReadonlySet<string>>(new Set());
+  /** Gaveta que a API não deixou abrir, para sacudir. */
+  protected readonly locked = signal<string | null>(null);
   private known = new Map<string, number>();
 
   constructor() {
@@ -55,7 +59,10 @@ export class Drawers {
   protected async restock(part: Part): Promise<void> {
     this.busy.set(true);
     this.chosen.set(part.sku);
-    await this.workshop.restock(part, this.quantity());
+    const open = await this.workshop.restock(part, this.quantity());
     this.busy.set(false);
+    if (open) return;
+    this.locked.set(part.sku);
+    setTimeout(() => this.locked.set(null), 1100);
   }
 }

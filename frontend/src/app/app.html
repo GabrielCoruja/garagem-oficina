@@ -9,7 +9,7 @@
   </div>
 
   @if (workshop.ready()) {
-    <div class="stage">
+    <div class="stage" [class.stage--dare]="isDare">
       <app-lift />
       <app-drawers id="gavetas" />
     </div>

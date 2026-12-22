@@ -1,7 +1,7 @@
 <ul class="cabinet" aria-label="Gavetas de peças">
   @for (part of parts(); track part.sku) {
     <li>
-      <button type="button" class="drawer drawer--{{ level(part) }}" [attr.data-drawer]="part.sku" [class.drawer--moved]="changed().has(part.sku)" [attr.aria-pressed]="open().sku === part.sku" (click)="choose(part)">
+      <button type="button" class="drawer drawer--{{ level(part) }}" [attr.data-drawer]="part.sku" [class.drawer--moved]="changed().has(part.sku)" [class.drawer--locked]="locked() === part.sku" [attr.aria-pressed]="open().sku === part.sku" (click)="choose(part)">
         <img [src]="text.partPicture(part.sku)" alt="" width="76" height="76" />
         <span class="drawer__count"><span class="led led--limpo" aria-hidden="true">{{ text.digits(part.stock, 2) }}</span><span class="so-leitor">{{ part.stock }} em estoque.</span></span>
         <span class="drawer__name">{{ text.partLabel(part.name) }}</span>

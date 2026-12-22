@@ -31,6 +31,18 @@ describe('gaveteiro', () => {
     expect(drawer('BRK-PAD').getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('sacode a gaveta que o crachá não abre', async () => {
+    const { http, drawer, button, fixture, settle } = await open();
+    drawer('CAB-FLT').click();
+    await fixture.whenStable();
+    button('Repor a gaveta').click();
+    http.expectOne('/parts/8/restock').flush({ message: 'Seu crachá não libera esta ação' }, { status: 403, statusText: 'Forbidden' });
+    await settle();
+    await fixture.whenStable();
+    expect(drawer('CAB-FLT').className).toContain('drawer--locked');
+    expect(drawer('MOT-120').className).not.toContain('drawer--locked');
+  });
+
   it('repõe a quantidade escolhida e pisca a gaveta que mudou', async () => {
     const { http, drawer, button, fixture, answer, settle } = await open();
     drawer('CAB-FLT').click();
