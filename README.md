@@ -1,6 +1,6 @@
 # 🔧 Oficina da Garagem Coruja
 
-[![CI](https://github.com/GabrielCoruja/garagem-oficina/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielCoruja/garagem-oficina/actions/workflows/ci.yml)
+[![CI](https://github.com/GabrielCoruja/java-spring-ecommerce-api/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielCoruja/java-spring-ecommerce-api/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java_21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot_4.2-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring_Security_+_JWT-6DB33F?style=flat-square&logo=springsecurity&logoColor=white)
@@ -10,7 +10,7 @@
 
 Um elevador, um gaveteiro com etiquetas de LED e a dona do estoque de peças. A Oficina revisa os carros da Locadora e separa as peças que a Loja vende.
 
-Ela é um dos quatro sistemas da [Garagem Coruja](https://github.com/GabrielCoruja/garagem-central). Cada um tem o próprio servidor e o próprio banco, e eles só conversam por mensagens no RabbitMQ.
+Ela é um dos quatro sistemas da [Garagem Coruja](https://github.com/GabrielCoruja/GabrielCoruja.github.io/tree/main/garagem-central). Cada um tem o próprio servidor e o próprio banco, e eles só conversam por mensagens no RabbitMQ.
 
 **Abra a demonstração: https://gabrielcoruja.github.io/garagem-oficina/**
 
@@ -49,8 +49,8 @@ O formato das mensagens é o [CloudEvents](https://cloudevents.io/), e os testes
 Com Docker:
 
 ```sh
-git clone https://github.com/GabrielCoruja/garagem-oficina.git
-cd garagem-oficina
+git clone https://github.com/GabrielCoruja/java-spring-ecommerce-api.git
+cd java-spring-ecommerce-api
 docker compose up --build
 ```
 
@@ -61,7 +61,7 @@ docker compose up --build
 | http://localhost:3002/swagger-ui/index.html | Documentação da API |
 | http://localhost:15672 | Painel do RabbitMQ (guest, guest) |
 
-Para ver os quatro sistemas conversando, use o [garagem-central](https://github.com/GabrielCoruja/garagem-central), que sobe todos juntos.
+Para ver os quatro sistemas conversando, use a [central](https://github.com/GabrielCoruja/GabrielCoruja.github.io/tree/main/garagem-central), que sobe todos juntos.
 
 <details>
   <summary>Sem Docker, com banco na memória</summary>
