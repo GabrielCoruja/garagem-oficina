@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, type ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
 import { fly } from '../core/flight';
 import type { PartLine, ServiceOrder } from '../core/models';
 import { carName, digits, inner, km, ofTheCar, partLabel, plate, since } from '../core/text';
@@ -10,6 +10,8 @@ const [DOWN, UP] = [506, 318]; // altura da plataforma
 const ARM = 392; // comprimento de cada braço da tesoura
 const BASE = 536;
 const LIFT_MS = 1500;
+const [SCENE_WIDTH, SCENE_HEIGHT] = [760, 600];
+const CAR_HEIGHT = 212; // do teto à plataforma, com uma folga
 
 /** O elevador: o carro sobe, recebe as peças e volta para a Locadora. */
 @Component({
@@ -29,6 +31,7 @@ export class Lift {
   protected readonly installed = signal<ReadonlySet<string>>(new Set());
   protected readonly busy = signal(false);
   protected readonly height = signal(DOWN);
+  private readonly scene = viewChild<ElementRef<HTMLElement>>('scene');
   private leaving = false;
 
   protected readonly raised = computed(() => this.order()?.status === 'IN_PROGRESS');
@@ -53,8 +56,8 @@ export class Lift {
       untracked(() => this.follow(waiting));
     });
     effect(() => {
-      const target = this.raised() ? UP : DOWN;
-      untracked(() => this.moveTo(target));
+      const raised = this.raised();
+      untracked(() => this.moveTo(raised ? this.highest() : DOWN));
     });
   }
 
@@ -105,6 +108,14 @@ export class Lift {
       this.order.set(null);
       this.follow(this.workshop.waiting());
     }, LIFT_MS + 1900);
+  }
+
+  /** Em telas baixas o alto da cena fica fora do quadro, então o carro sobe só até onde aparece. */
+  private highest(): number {
+    const { width, height } = this.scene()?.nativeElement.getBoundingClientRect() ?? { width: 0, height: 0 };
+    if (!width) return UP;
+    const visibleTop = SCENE_HEIGHT - (height / width) * SCENE_WIDTH;
+    return Math.max(UP, visibleTop + CAR_HEIGHT);
   }
 
   private moveTo(target: number): void {
