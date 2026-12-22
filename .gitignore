@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Front ###
+node_modules/
+dist/
+.angular/
+out-tsc/

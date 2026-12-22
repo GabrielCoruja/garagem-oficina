@@ -28,7 +28,7 @@ public class ServiceOrderService {
 
   /** Peças que toda revisão gasta. */
   public static final List<PartLine> KIT = List.of(
-      new PartLine("BRK-PAD", "Pastilhas de freio", 1),
+      new PartLine("BRK-PAD", "Jogo de pastilhas", 1),
       new PartLine("CLN-FLD", "Fluido de arrefecimento 1 L", 1),
       new PartLine("CAB-FLT", "Filtro de cabine", 1));
 

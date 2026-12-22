@@ -1,0 +1,13 @@
+.reader { padding: 14px 16px 15px; border-radius: 20px; max-width: 452px; }
+#reader-title { font-size: .9375rem; color: #b6c2f0; margin-bottom: 9px; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+button { position: relative; width: 100%; min-height: 62px; display: grid; align-content: end; gap: 0; padding: 18px 13px 8px; border: 0; border-radius: 12px; text-align: left; line-height: 1.2; cursor: pointer; color: #0a0f28;
+  background: linear-gradient(168deg, #fff, #d5dcec); box-shadow: inset 0 -3px 0 #8d98b8; transition: transform .15s, background .15s; }
+/* O furo por onde passa a cordinha */
+button::before { content: ""; position: absolute; left: 50%; top: 7px; width: 26px; height: 6px; margin-left: -13px; border-radius: 3px; background: var(--vidro); }
+button span { font-size: .875rem; }
+button:hover:enabled { transform: translateY(-2px); }
+button[aria-pressed="true"] { background: linear-gradient(168deg, #ffc56b, #ffa51f); box-shadow: inset 0 -3px 0 var(--ambar-2), 0 0 22px rgb(255 165 31 / .4); }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 12px; }
+.reader__line { margin-top: 11px; font-size: .9375rem; line-height: 1.35; min-height: 2.7em; }
+@media (max-width: 480px) { button { padding-inline: 9px; } button span { font-size: .8125rem; } }

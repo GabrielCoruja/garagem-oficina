@@ -1,0 +1,35 @@
+<ul class="cabinet" aria-label="Gavetas de peças">
+  @for (part of parts(); track part.sku) {
+    <li>
+      <button type="button" class="drawer drawer--{{ level(part) }}" [attr.data-drawer]="part.sku" [class.drawer--moved]="changed().has(part.sku)" [attr.aria-pressed]="open().sku === part.sku" (click)="choose(part)">
+        <img [src]="text.partPicture(part.sku)" alt="" width="76" height="76" />
+        <span class="drawer__count"><span class="led led--limpo" aria-hidden="true">{{ text.digits(part.stock, 2) }}</span><span class="so-leitor">{{ part.stock }} em estoque.</span></span>
+        <span class="drawer__name">{{ text.partLabel(part.name) }}</span>
+        <span class="drawer__pull" aria-hidden="true"></span>
+      </button>
+    </li>
+  }
+</ul>
+
+@if (open(); as part) {
+  <div class="tray">
+    <div class="tray__about">
+      <h2>{{ text.partLabel(part.name) }}</h2>
+      <p>Gaveta {{ part.shelf }}, {{ text.price(part.priceCents) }} a unidade.
+        @switch (level(part)) {
+          @case ('empty') { <strong class="bad">Acabou.</strong> }
+          @case ('low') { <strong class="low">Está no mínimo de {{ part.minimumStock }}.</strong> }
+          @default { O aviso acende em {{ part.minimumStock }}. }
+        }
+      </p>
+    </div>
+    <div class="tray__restock">
+      <div class="stepper" role="group" aria-label="Quantidade para repor">
+        <button type="button" aria-label="Menos uma" [disabled]="quantity() === 1" (click)="step(-1)">−</button>
+        <output class="led led--limpo" aria-live="polite">{{ text.digits(quantity(), 2) }}</output>
+        <button type="button" aria-label="Mais uma" (click)="step(1)">+</button>
+      </div>
+      <button type="button" class="botao" [disabled]="busy()" (click)="restock(part)">Repor a gaveta</button>
+    </div>
+  </div>
+}

@@ -1,0 +1,92 @@
+<div class="scene">
+  <svg viewBox="0 0 760 600" aria-hidden="true">
+    <defs>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1250" /><stop offset="1" stop-color="#14227f" /></linearGradient>
+      <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1048" /><stop offset="1" stop-color="#050828" /></linearGradient>
+      <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".5" /><stop offset="1" stop-color="#ffd9a0" stop-opacity="0" /></linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffa51f" stop-opacity=".55" /><stop offset="1" stop-color="#ffa51f" stop-opacity="0" /></radialGradient>
+      <linearGradient id="arm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc56b" /><stop offset="1" stop-color="#c56c00" /></linearGradient>
+    </defs>
+    <rect width="760" height="600" fill="url(#wall)" />
+    <!-- Painel de fundo com blocos, a luz do teto e o piso -->
+    <g stroke="#7d93ff" stroke-opacity=".12" stroke-width="2">
+      <path d="M0 150H760M0 290H760M0 430H760M120 0V150M380 0V150M640 0V150M250 150V290M510 150V290M120 290V430M380 290V430M640 290V430M250 430V540M510 430V540" />
+    </g>
+    <path d="M250 46L60 540H700L510 46Z" fill="url(#cone)" />
+    <rect x="236" y="34" width="288" height="12" rx="6" fill="#fff3dd" /><rect x="222" y="24" width="316" height="12" rx="5" fill="#05070f" /><path d="M280 0V24M480 0V24" stroke="#05070f" stroke-width="5" />
+    <rect y="540" width="760" height="60" fill="url(#ground)" />
+    <ellipse cx="380" cy="546" rx="330" ry="26" fill="url(#glow)" />
+
+    <!-- Tesoura -->
+    <rect x="164" y="530" width="432" height="14" rx="5" fill="#05070f" />
+    <g stroke-linecap="round" stroke-width="17">
+      <path [attr.d]="arms().second" stroke="#8a4a00" /><path [attr.d]="arms().first" stroke="url(#arm)" />
+    </g>
+    @for (x of [arms().left, arms().right]; track $index) {
+      <circle [attr.cx]="x" cy="536" r="10" fill="#aab4cf" /><circle [attr.cx]="x" [attr.cy]="arms().top" r="10" fill="#aab4cf" />
+    }
+    <circle cx="380" [attr.cy]="(536 + arms().top) / 2" r="9" fill="#eceff6" />
+
+    <g [attr.transform]="'translate(0 ' + height() + ')'">
+      <ellipse class="work-light" [class.work-light--on]="raised()" cx="380" cy="60" rx="250" ry="90" fill="url(#glow)" />
+      <rect x="116" y="0" width="528" height="18" rx="6" fill="#aab4cf" /><rect x="116" y="0" width="528" height="6" rx="3" fill="#f4f6fc" />
+      <path d="M128 12H632" stroke="#05070f" stroke-width="4" stroke-dasharray="18 14" />
+      @if (order(); as car) {
+        <g class="car" [class.car--outside]="place() === 'outside'" [class.car--raised]="raised()">
+          <g transform="translate(105 -198) scale(.86)" data-car appCarSide [name]="car.carName"></g>
+        </g>
+      }
+    </g>
+  </svg>
+
+  @if (queue().length > 0) {
+    <ul class="queue" aria-label="Carros na fila">
+      @for (item of queue(); track item.id) {
+        <li><strong>{{ text.carName(item.carName) }}</strong> espera {{ text.since(item.openedAt) }}</li>
+      }
+    </ul>
+  }
+</div>
+
+<div class="desk tela">
+  @if (order(); as car) {
+    <div class="desk__car">
+      <h2>{{ text.carName(car.carName) }}</h2>
+      <p>Placa {{ text.plate(car.licensePlateId) }}, chegou {{ text.since(car.openedAt) }}</p>
+      <span class="led" aria-hidden="true">{{ text.digits(car.odometerKm, 6) }}</span><span class="so-leitor">{{ text.km(car.odometerKm) }}</span>
+    </div>
+    @switch (car.status) {
+      @case ('OPEN') {
+        <div class="desk__act">
+          <p>Esta revisão troca {{ kitText() }}.</p>
+          <button class="botao" type="button" [disabled]="busy()" (click)="lift(car)">Subir o carro</button>
+        </div>
+      }
+      @case ('IN_PROGRESS') {
+        <div class="desk__act">
+          <ul class="kit">
+            @for (part of car.parts; track part.sku) {
+              <li>
+                <button type="button" [attr.aria-pressed]="installed().has(part.sku)" (click)="install(part)">
+                  <img [src]="text.partPicture(part.sku)" alt="" width="54" height="54" />
+                  <span>{{ text.partLabel(part.name) }}</span>
+                  <small>{{ installed().has(part.sku) ? 'trocada' : 'trocar' }}</small>
+                </button>
+              </li>
+            }
+          </ul>
+          <button class="botao" type="button" [disabled]="!allInstalled() || busy()" (click)="release(car)">{{ allInstalled() ? 'Liberar o carro' : 'Troque as três peças' }}</button>
+        </div>
+      }
+      @default {
+        <p class="desk__act">Pronto. Descendo e voltando para a Locadora.</p>
+      }
+    }
+  } @else {
+    <div class="desk__empty">
+      <h2>Elevador livre</h2>
+      <p>Na Locadora, devolva um carro que passou dos 10.000 km desde a última revisão. Ele aparece aqui sozinho.</p>
+      <a class="botao botao--ceramica" [href]="rentalUrl">Abrir a Locadora</a>
+    </div>
+  }
+</div>

@@ -66,7 +66,7 @@ public class DatabaseSeeder implements CommandLineRunner {
         new Part("MOT-120", "Motor elétrico 120 cv", "eletrica", "A2", 1_290_000, 1, 1),
         new Part("CHG-CBL", "Cabo de recarga 5 m", "eletrica", "A3", 89_900, 9, 3),
         new Part("LGT-LED", "Farol redondo de LED", "acessorios", "A4", 64_900, 5, 2),
-        new Part("BRK-PAD", "Pastilhas de freio", "freios", "B1", 21_990, 6, 4),
+        new Part("BRK-PAD", "Jogo de pastilhas", "freios", "B1", 21_990, 6, 4),
         new Part("BRK-DSC", "Disco de freio ventilado", "freios", "B2", 38_900, 5, 2),
         new Part("CLN-FLD", "Fluido de arrefecimento 1 L", "revisao", "B3", 5_990, 14, 6),
         new Part("CAB-FLT", "Filtro de cabine", "revisao", "B4", 4_590, 3, 4),

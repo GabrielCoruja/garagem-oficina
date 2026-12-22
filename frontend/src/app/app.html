@@ -1,0 +1,29 @@
+<main class="page">
+  <div class="head">
+    <div>
+      <h1 class="cartaz">A oficina, noite adentro</h1>
+      <p class="abre">Os carros chegam sozinhos, quando a Locadora avisa a quilometragem. As peças saem da gaveta para eles e para os pedidos da Loja.</p>
+      <p class="notice" [class.notice--bad]="workshop.notice()?.tone === 'bad'" role="status">{{ workshop.notice()?.text }}</p>
+    </div>
+    <app-badges />
+  </div>
+
+  @if (workshop.ready()) {
+    <div class="stage">
+      <app-lift />
+      <app-drawers />
+    </div>
+    <app-fleet class="block" />
+    <div class="columns block">
+      <app-exits />
+      <owl-mail system="workshop" limit="5" empty="Quando a Loja vender ou a Locadora receber um carro, a mensagem aparece aqui."></owl-mail>
+    </div>
+  } @else {
+    <p class="waiting">Acendendo as luzes da oficina.</p>
+  }
+
+  <footer class="foot">
+    <p>Tela em Angular, API em Java e Spring Boot, PostgreSQL e RabbitMQ. <a href="https://github.com/GabrielCoruja/garagem-oficina">Código no GitHub</a></p>
+    <p>Um projeto de <a href="https://gabrielcoruja.github.io/">Gabriel Dalseco</a></p>
+  </footer>
+</main>
