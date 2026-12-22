@@ -1,31 +1,48 @@
+# Sobe só a Oficina, com o banco e o RabbitMQ dela.
+# Para os quatro sistemas juntos, use o repositório garagem-central.
 services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: app_ecommerce
-    ports:
-      - "8080:8080"
+  frontend:
+    build: frontend
+    ports: ["8082:80"]
+    environment:
+      GARAGEM_CONFIG: '{"api":"http://localhost:3002","central":"https://gabrielcoruja.github.io/garagem-central/"}'
     depends_on:
-      - postgresdb
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/ecommercedb
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: password
-      SPRING_PROFILE: prod
-    networks:
-      - backend
+      backend:
+        condition: service_healthy
 
-  postgresdb:
-    image: postgres:18
-    ports:
-      - "5432:5432"
-    environment:
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: ecommercedb
-    restart: 'always'
-    networks:
-      - backend
-
-networks:
   backend:
+    build: backend
+    ports: ["3002:3002"]
+    environment:
+      SPRING_PROFILE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/workshop
+      SPRING_DATASOURCE_PASSWORD: password
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      JWT_SECRET: segredo-so-para-rodar-na-sua-maquina
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: workshop
+      POSTGRES_PASSWORD: password
+    volumes: ["db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d workshop"]
+      interval: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  db:

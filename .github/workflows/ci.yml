@@ -2,22 +2,41 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, garagem]
   pull_request:
 
 jobs:
-  build:
+  backend:
+    name: API (Spring Boot)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    # Banco e fila de verdade, para testar a partida completa
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: workshop
+          POSTGRES_PASSWORD: password
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+      rabbitmq:
+        image: rabbitmq:4-management-alpine
+        ports: ["5672:5672", "15672:15672"]
+        options: --health-cmd "rabbitmq-diagnostics -q check_port_connectivity" --health-interval 5s --health-retries 20
     steps:
-      - name: Checkout do repositório
-        uses: actions/checkout@v7
-
-      - name: Configurar Java 21
-        uses: actions/setup-java@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
           cache: maven
-
       - name: Checkstyle, build e testes
-        run: ./mvnw -B verify
+        run: ./mvnw -B -ntp verify
+      - name: Partida com PostgreSQL e RabbitMQ
+        env:
+          SPRING_PROFILE: prod
+        run: |
+          java -jar target/garagem-oficina-2.0.0.jar > app.log 2>&1 &
+          pip install -q pika && python3 scripts/smoke.py || (tail -80 app.log; exit 1)
