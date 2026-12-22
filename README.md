@@ -1,129 +1,158 @@
-# 🛒 SpringMarket: API de E-commerce com Spring Boot
+# 🔧 Oficina da Garagem Coruja
 
-[![CI](https://github.com/GabrielCoruja/java-spring-ecommerce-api/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielCoruja/java-spring-ecommerce-api/actions/workflows/ci.yml)
+[![CI](https://github.com/GabrielCoruja/garagem-oficina/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielCoruja/garagem-oficina/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java_21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot_4.2-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring_Security_+_JWT-6DB33F?style=flat-square&logo=springsecurity&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![License](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat-square)
+![Angular](https://img.shields.io/badge/Angular_21-DD0031?style=flat-square&logo=angular&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_18-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ_4-FF6600?style=flat-square&logo=rabbitmq&logoColor=white)
 
-API REST de e-commerce com cadastro e login de usuários, catálogo de produtos e registro de vendas. A autenticação usa **Spring Security com tokens JWT**, e o acesso às rotas é controlado por **perfil de usuário** (`ADMIN`, `MANAGER` e `USER`).
+Um elevador, um gaveteiro com etiquetas de LED e a dona do estoque de peças. A Oficina revisa os carros da Locadora e separa as peças que a Loja vende.
 
-## Funcionalidades
+Ela é um dos quatro sistemas da [Garagem Coruja](https://github.com/GabrielCoruja/garagem-central). Cada um tem o próprio servidor e o próprio banco, e eles só conversam por mensagens no RabbitMQ.
 
-- **Usuários:** cadastro (público cria `USER`; `ADMIN` pode criar `MANAGER` ou `ADMIN`), login com token JWT e consulta (só `ADMIN`)
-- **Produtos:** CRUD completo (`ADMIN` e `MANAGER`)
-- **Vendas:** registro de vendas com vários produtos e quantidades (`ADMIN` e `MANAGER`)
-- **Documentação interativa** com Swagger / OpenAPI
-- **Dados de exemplo** carregados ao iniciar a aplicação
+**Abra a demonstração: https://gabrielcoruja.github.io/garagem-oficina/**
 
-## Tecnologias
+Ela roda sem instalar nada, com os quatro back-ends simulados no navegador.
 
-| Camada | Tecnologias |
-| :-- | :-- |
-| Linguagem | Java 21 |
-| Framework | Spring Boot 4.2 (Web MVC, Data JPA, Security, Actuator) |
-| Autenticação | Spring Security + JWT ([java-jwt](https://github.com/auth0/java-jwt)) |
-| Banco de dados | PostgreSQL (Docker) e H2 em memória (desenvolvimento e testes) |
-| Documentação | springdoc-openapi (Swagger UI) |
-| Qualidade | Checkstyle (Google Java Style), JUnit, Mockito e MockMvc |
-| Infra | Docker, Docker Compose e GitHub Actions |
+![Oficina à noite, com uma Kombi no elevador e doze gavetas de peças ao lado](docs/tela.webp)
 
-## Arquitetura
+## O que ela faz
 
-```
-src/main/java/com/gabriel/ecommerce/
-├── controller/   # endpoints REST, DTOs e tratamento de exceções
-├── service/      # regras de negócio e geração/validação de tokens
-├── repository/   # interfaces Spring Data JPA
-├── entity/       # entidades JPA (User, Product, Sale, ProductSale)
-├── security/     # configuração do Spring Security e filtro JWT
-├── docs/         # configuração do OpenAPI
-└── seed/         # carga inicial de dados
-```
+- **Revisão a cada 10.000 km:** quando a Locadora avisa a quilometragem de um carro devolvido, a Oficina decide se abre uma revisão.
+- **Elevador:** começar uma revisão ergue o carro. Terminar tira o kit das gavetas (pastilhas, fluido e filtro) e libera o carro. Se faltar peça, a revisão espera a reposição.
+- **Estoque:** cada pedido da Loja é separado inteiro ou recusado inteiro, com a lista do que faltou. Pedido cancelado volta para a gaveta.
+- **Crachás:** cada pessoa vê e faz o que o perfil dela permite.
+- **Histórico:** toda saída de peça fica registrada, com o motivo.
 
-## Como executar
+## Como ela conversa com os outros
 
-**Pré-requisitos:** Java 21 ou Docker.
+| Mensagem | Direção | O que acontece |
+| :-- | :-- | :-- |
+| `rental.finished` | chega da Locadora | Confere se está na hora da revisão |
+| `maintenance.opened`, `maintenance.finished` | saem para a Locadora | O carro sai da frota, ou volta |
+| `order.created`, `order.cancelled` | chegam da Loja | Separar as peças, ou devolver |
+| `stock.reserved`, `stock.rejected` | saem para a Loja | O pedido pode seguir, ou faltou peça |
+| `stock.changed` | sai para a Loja | A vitrine mostra o estoque novo |
+
+- **Caixa de saída:** a mensagem é gravada no banco na mesma transação da mudança e só depois vai para o RabbitMQ. Se ele cair, a Oficina continua atendendo.
+- **Caixa de entrada:** o número de cada mensagem lida fica anotado, então a segunda cópia não tira peça duas vezes.
+- **Fila de erros:** três tentativas, com 5 segundos entre elas. Depois a mensagem vai para `workshop.dead` e as outras seguem.
+
+O formato das mensagens é o [CloudEvents](https://cloudevents.io/), e os testes conferem cada uma com o contrato que fica na central.
+
+## Rodar na sua máquina
+
+Com Docker:
 
 ```sh
-git clone https://github.com/GabrielCoruja/java-spring-ecommerce-api.git
-cd java-spring-ecommerce-api
+git clone https://github.com/GabrielCoruja/garagem-oficina.git
+cd garagem-oficina
+docker compose up --build
 ```
+
+| Endereço | O que é |
+| :-- | :-- |
+| http://localhost:8082 | Tela |
+| http://localhost:3002 | API |
+| http://localhost:3002/swagger-ui/index.html | Documentação da API |
+| http://localhost:15672 | Painel do RabbitMQ (guest, guest) |
+
+Para ver os quatro sistemas conversando, use o [garagem-central](https://github.com/GabrielCoruja/garagem-central), que sobe todos juntos.
 
 <details>
-  <summary><b>Com Docker</b> (PostgreSQL)</summary>
+  <summary>Sem Docker, com banco na memória</summary>
+
+Com Java 21 e Node.js 22 ou mais novo. O RabbitMQ é opcional: sem ele, as mensagens esperam no banco.
 
 ```sh
-docker compose up -d --build
+cd backend
+./mvnw spring-boot:run   # http://localhost:3002
 ```
+
+```sh
+cd frontend
+npx npm@11 ci
+npm start                # http://localhost:4200, em demonstração
+```
+
+Para a tela usar a API, coloque o endereço dela em `frontend/public/config.js`.
 
 </details>
 
-<details>
-  <summary><b>Sem Docker</b> (H2 em memória)</summary>
+### Crachás de exemplo
 
-```sh
-./mvnw spring-boot:run
-```
+A senha dos três é `password`.
 
-O Maven Wrapper (`./mvnw`) baixa o Maven automaticamente, então não é preciso instalá-lo.
+| Usuário | Perfil | Pode |
+| :-- | :-- | :-- |
+| `coruja` | `ADMIN` | Tudo, inclusive cuidar das pessoas |
+| `ana` | `MANAGER` | Revisar carros, repor e cadastrar peças |
+| `beto` | `USER` | Só consultar |
 
-</details>
+## API
 
-A API sobe em `http://localhost:8080`, e a documentação fica em **http://localhost:8080/swagger-ui/index.html**.
-
-### Usuário de exemplo
-
-Ao iniciar, a aplicação cria um usuário `ADMIN` para testes:
-
-| username | password |
-| :-- | :-- |
-| `coruja` | `password` |
-
-## Endpoints
-
-| Método | Rota | Acesso | Descrição |
+| Método | Rota | Quem pode | O que faz |
 | :-- | :-- | :-- | :-- |
-| `POST` | `/users` | público | Cadastra um usuário (sempre como `USER`; só um `ADMIN` autenticado escolhe o perfil) |
-| `POST` | `/auth/login` | público | Faz login e retorna o token JWT |
-| `GET` | `/users` | `ADMIN` | Lista os usuários |
-| `GET` | `/users/{userId}` | `ADMIN` | Busca um usuário |
-| `GET` | `/products` | `ADMIN`, `MANAGER` | Lista os produtos |
-| `GET` | `/products/{productId}` | `ADMIN`, `MANAGER` | Busca um produto |
-| `POST` | `/products` | `ADMIN`, `MANAGER` | Cria um produto |
-| `PUT` | `/products/{productId}` | `ADMIN`, `MANAGER` | Atualiza um produto |
-| `DELETE` | `/products/{productId}` | `ADMIN`, `MANAGER` | Remove um produto |
-| `GET` | `/sales` | `ADMIN`, `MANAGER` | Lista as vendas |
-| `GET` | `/sales/{saleId}` | `ADMIN`, `MANAGER` | Busca uma venda |
-| `POST` | `/sales` | `ADMIN`, `MANAGER` | Registra uma venda |
-
-Exemplo de fluxo:
+| `POST` | `/auth/login` | todos | Entra e devolve o token JWT |
+| `POST` | `/users` | todos | Cadastra uma pessoa. Só um `ADMIN` escolhe outro perfil |
+| `GET` | `/users` | `ADMIN` | Lista as pessoas |
+| `GET` | `/parts` | com crachá | Lista as peças e o estoque |
+| `POST` `PUT` `DELETE` | `/parts/{id}` | `ADMIN`, `MANAGER` | Cadastro de peças |
+| `POST` | `/parts/{id}/restock` | `ADMIN`, `MANAGER` | Repõe uma gaveta |
+| `GET` | `/service-orders` | com crachá | Lista as revisões |
+| `POST` | `/service-orders/{id}/start` e `/finish` | `ADMIN`, `MANAGER` | Começa e termina uma revisão |
+| `GET` | `/withdrawals` | com crachá | Saídas de peças |
+| `POST` | `/withdrawals` | `ADMIN`, `MANAGER` | Saída no balcão |
+| `GET` | `/fleet` | com crachá | Quilometragem e próxima revisão de cada carro |
+| `GET` | `/stream` | todos | Avisa a tela quando algo muda (SSE) |
 
 ```sh
-# 1. Login
-curl -X POST http://localhost:8080/auth/login \
+TOKEN=$(curl -s -X POST http://localhost:3002/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"coruja","password":"password"}'
+  -d '{"username":"ana","password":"password"}' | jq -r .token)
 
-# 2. Use o token retornado nas rotas protegidas
-curl http://localhost:8080/products -H "Authorization: Bearer <token>"
+curl http://localhost:3002/parts -H "Authorization: Bearer $TOKEN"
 ```
 
-## Testes e qualidade
+## Por dentro
+
+```
+backend/src/main/java/com/gabriel/workshop/
+├── controller/   # rotas, dados de entrada e saída e tratamento de erros
+├── service/      # peças, revisões, pedidos da Loja e crachás
+├── messaging/    # caixa de saída, caixa de entrada e filas do RabbitMQ
+├── entity/ e repository/
+├── security/     # Spring Security, filtro do token e permissões
+└── stream/       # aviso para as telas abertas
+frontend/src/app/
+├── lift/         # o elevador
+├── drawers/      # as gavetas
+├── badges/       # os crachás
+├── fleet/        # a quilometragem da frota
+└── exits/        # as saídas de peças
+```
+
+- **Separar um pedido trava as peças sempre na mesma ordem.** Dois pedidos com as mesmas peças esperam um pelo outro, sem travamento cruzado e sem estoque negativo.
+- **As tabelas vêm de migrações do Flyway.** O Hibernate só confere se elas batem com as classes.
+- **A tela é Angular sem Zone.js**, com signals. O navegador só redesenha o que mudou.
+
+## Testes
 
 ```sh
-./mvnw verify
+cd backend && ./mvnw verify
+cd frontend && npm test
 ```
 
-O comando roda o **Checkstyle** (Google Java Style), compila e executa os testes de integração (MockMvc) e de unidade. O mesmo comando roda no GitHub Actions a cada push e pull request.
+O primeiro comando roda também o Checkstyle, com o estilo do Google para Java. A cada push, o GitHub Actions repete os dois e liga a API com PostgreSQL e RabbitMQ de verdade.
 
-Para rodar um teste específico:
+## História
 
-```sh
-./mvnw -Dtest=UserTest#createSuccessTest test
-```
+O projeto nasceu como SpringMarket, uma API de e-commerce. O produto virou peça, a venda virou saída da gaveta e os perfis de acesso viraram crachás. A tela, a mensageria e a ligação com os outros três sistemas são desta versão.
 
 ## Licença
 
-Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
+MIT. Veja [LICENSE](LICENSE).
+
+Feito por [Gabriel Dalseco](https://www.linkedin.com/in/gabrieldalseco/).
