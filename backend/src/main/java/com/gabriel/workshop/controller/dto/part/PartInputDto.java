@@ -2,6 +2,7 @@ package com.gabriel.workshop.controller.dto.part;
 
 import com.gabriel.workshop.entity.Part;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
@@ -29,12 +30,15 @@ public record PartInputDto(
     @Pattern(regexp = "^[A-Z][0-9]{1,2}$", message = "Gaveta no formato A1")
     @NotBlank(message = "Informe a gaveta")
     String shelf,
+    @NotNull(message = "Informe o preço")
     @PositiveOrZero(message = "O preço não pode ser negativo")
-    int priceCents,
+    Integer priceCents,
+    @NotNull(message = "Informe o estoque")
     @PositiveOrZero(message = "O estoque não pode ser negativo")
-    int stock,
+    Integer stock,
+    @NotNull(message = "Informe o mínimo")
     @PositiveOrZero(message = "O mínimo não pode ser negativo")
-    int minimumStock
+    Integer minimumStock
 ) {
 
   /**

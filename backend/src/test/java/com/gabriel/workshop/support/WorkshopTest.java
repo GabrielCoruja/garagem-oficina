@@ -61,7 +61,7 @@ public abstract class WorkshopTest {
   @BeforeEach
   void cleanDatabase() {
     outboxRepository.deleteAll();
-    inboxRepository.deleteAll();
+    inboxRepository.deleteAllInBatch();
     withdrawals.deleteAll();
     serviceOrders.deleteAll();
     fleet.deleteAll();

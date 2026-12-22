@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -75,6 +76,18 @@ public class ApiExceptionHandler {
         .collect(Collectors.toMap(FieldError::getField,
             field -> String.valueOf(field.getDefaultMessage()), (first, second) -> first));
     return new ErrorMessageDto("Confira os campos", fields, null);
+  }
+
+  /**
+   * O corpo do pedido não é um JSON que dê para ler.
+   *
+   * @param error o erro
+   * @return a frase
+   */
+  @ExceptionHandler
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  public ErrorMessageDto unreadable(HttpMessageNotReadableException error) {
+    return new ErrorMessageDto("Não consegui ler os dados enviados");
   }
 
   /**
