@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject } from '@angular/core';
 import { Badges } from './badges/badges';
 import { Workshop } from './core/workshop';
 import { Drawers } from './drawers/drawers';
@@ -18,5 +18,12 @@ export class App {
 
   constructor() {
     this.workshop.open('ana');
+
+    // Endereço com #gavetas abre direto no estoque. A página lado a lado da central usa isso.
+    const arrival = effect(() => {
+      if (!this.workshop.ready()) return;
+      arrival.destroy();
+      setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+    });
   }
 }
