@@ -29,6 +29,8 @@
 .kit [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--led-azul); }
 .kit [aria-pressed="true"] small { color: var(--led-azul); }
 
+/* Em uma coluna só, o elevador não pode empurrar as gavetas para longe */
+@media (max-width: 1080px) { .scene svg { max-height: 54vh; } }
 @media (max-width: 720px) {
   .desk { grid-template-columns: 1fr; padding: 18px; }
   .desk .botao { width: 100%; }
